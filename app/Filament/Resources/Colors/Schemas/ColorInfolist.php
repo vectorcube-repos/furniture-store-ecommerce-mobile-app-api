@@ -14,13 +14,23 @@ class ColorInfolist
                 TextEntry::make('name'),
                 TextEntry::make('color_code'),
                 TextEntry::make('status')
-                    ->numeric(),
+                    ->label('Status')
+                    ->formatStateUsing(fn ($state) => $state == 1 ? 'Active' : 'Inactive')
+                    ->color(fn ($state) => $state == 1 ? 'success' : 'danger')
+                    ->badge(),
                 TextEntry::make('created_at')
-                    ->dateTime()
+                    ->label('Created')
+                    ->dateTime('M d, Y - h:i A')
                     ->placeholder('-'),
                 TextEntry::make('updated_at')
-                    ->dateTime()
+                    ->label('Updated')
+                    ->dateTime('M d, Y - h:i A')
                     ->placeholder('-'),
+                TextEntry::make('deleted_at')
+                    ->label('Deleted')
+                    ->dateTime('M d, Y - h:i A')
+                    ->placeholder('-')
+                    ->hidden(fn ($state) => $state === null),
             ]);
     }
 }

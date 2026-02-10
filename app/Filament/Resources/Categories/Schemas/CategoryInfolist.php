@@ -18,15 +18,18 @@ class CategoryInfolist
                     ->color(fn ($state) => $state == 1 ? 'success' : 'danger')
                     ->badge(),
                 TextEntry::make('created_at')
-                    ->label('Created At')
-                    ->since()
-                    ->dateTime('F j, Y, g:i a')
+                    ->label('Created')
+                    ->dateTime('M d, Y - h:i A')
                     ->placeholder('-'),
                 TextEntry::make('updated_at')
-                    ->label('Last Updated')
-                    ->since()
-                    ->dateTime('F j, Y, g:i a')
+                    ->label('Updated')
+                    ->dateTime('M d, Y - h:i A')
                     ->placeholder('-'),
+                TextEntry::make('deleted_at')
+                    ->label('Deleted')
+                    ->dateTime('M d, Y - h:i A')
+                    ->placeholder('-')
+                    ->hidden(fn ($state) => $state === null),
             ]);
     }
 }

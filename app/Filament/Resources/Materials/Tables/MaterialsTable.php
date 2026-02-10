@@ -10,6 +10,7 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
@@ -22,19 +23,26 @@ class MaterialsTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('status')
-                    ->numeric()
+                BadgeColumn::make('status')
+                    ->formatStateUsing(fn ($state) => $state === 1 ? 'Active' : 'Inactive')
+                    ->colors([
+                        'success' => static fn ($state): bool => $state === 1,
+                        'danger' => static fn ($state): bool => $state === 0,
+                    ])
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
+                    ->label('Created')
+                    ->dateTime('M d, Y - h:i A')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
-                    ->dateTime()
+                    ->label('Updated')
+                    ->dateTime('M d, Y - h:i A')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('deleted_at')
-                    ->dateTime()
+                    ->label('Deleted')
+                    ->dateTime('M d, Y - h:i A')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
