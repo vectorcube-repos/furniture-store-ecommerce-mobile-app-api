@@ -13,12 +13,19 @@ class CategoryInfolist
             ->components([
                 TextEntry::make('name'),
                 TextEntry::make('status')
-                    ->numeric(),
+                    ->label('Status')
+                    ->formatStateUsing(fn ($state) => $state == 1 ? 'Active' : 'Inactive')
+                    ->color(fn ($state) => $state == 1 ? 'success' : 'danger')
+                    ->badge(),
                 TextEntry::make('created_at')
-                    ->dateTime()
+                    ->label('Created At')
+                    ->since()
+                    ->dateTime('F j, Y, g:i a')
                     ->placeholder('-'),
                 TextEntry::make('updated_at')
-                    ->dateTime()
+                    ->label('Last Updated')
+                    ->since()
+                    ->dateTime('F j, Y, g:i a')
                     ->placeholder('-'),
             ]);
     }

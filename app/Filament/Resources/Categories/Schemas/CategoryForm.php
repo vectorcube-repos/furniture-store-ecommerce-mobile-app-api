@@ -12,10 +12,14 @@ class CategoryForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->required(),
-                TextInput::make('status')
+                    ->rules(['required', 'string', 'max:255']),
+                \Filament\Forms\Components\Select::make('status')
+                    ->label('Status')
+                    ->options([
+                        1 => 'Active',
+                        0 => 'Inactive',
+                    ])
                     ->required()
-                    ->numeric()
                     ->default(1),
             ]);
     }

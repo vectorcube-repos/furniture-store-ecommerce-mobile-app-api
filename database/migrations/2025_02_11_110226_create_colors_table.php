@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('color_code', 10);
             $table->unsignedTinyInteger('status')->default(1);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

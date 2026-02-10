@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name', 64);
             $table->unsignedTinyInteger('status')->default(1);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
