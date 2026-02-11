@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Colors\Schemas;
 
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -12,12 +13,18 @@ class ColorForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->required(),
-                TextInput::make('color_code')
-                    ->required(),
-                TextInput::make('status')
                     ->required()
-                    ->numeric()
+                    ->maxLength(64),
+                TextInput::make('color_code')
+                    ->required()
+                    ->maxLength(10),
+                Select::make('status')
+                    ->label('Status')
+                    ->options([
+                        1 => 'Active',
+                        0 => 'Inactive',
+                    ])
+                    ->required()
                     ->default(1),
             ]);
     }
