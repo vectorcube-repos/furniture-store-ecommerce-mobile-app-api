@@ -10,9 +10,10 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
-use Filament\Tables\Table;;
+use Filament\Tables\Table;
 
 class ColorsTable
 {
@@ -22,8 +23,8 @@ class ColorsTable
             ->columns([
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('color_code')
-                    ->searchable(),
+                ColorColumn::make('color_code')
+                    ->label('Color'),
                 BadgeColumn::make('status')
                     ->formatStateUsing(fn ($state) => $state === 1 ? 'Active' : 'Inactive')
                     ->colors([

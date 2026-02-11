@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Colors\Schemas;
 
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -15,9 +16,8 @@ class ColorForm
                 TextInput::make('name')
                     ->required()
                     ->maxLength(64),
-                TextInput::make('color_code')
-                    ->required()
-                    ->maxLength(10),
+                ColorPicker::make('color_code')
+                    ->required(),
                 Select::make('status')
                     ->label('Status')
                     ->options([

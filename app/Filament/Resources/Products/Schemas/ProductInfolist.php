@@ -17,6 +17,15 @@ class ProductInfolist
                     ->formatStateUsing(fn ($state) => $state == 1 ? 'Active' : 'Inactive')
                     ->color(fn ($state) => $state == 1 ? 'success' : 'danger')
                     ->badge(),
+                TextEntry::make('categories')
+                    ->label('Categories')
+                    ->formatStateUsing(fn ($state) => $state?->pluck('name')->join(', ') ?? '-'),
+                TextEntry::make('colors')
+                    ->label('Colors')
+                    ->formatStateUsing(fn ($state) => $state?->pluck('name')->join(', ') ?? '-'),
+                TextEntry::make('materials')
+                    ->label('Materials')
+                    ->formatStateUsing(fn ($state) => $state?->pluck('name')->join(', ') ?? '-'),
                 TextEntry::make('price')
                     ->money(),
                 TextEntry::make('description')
