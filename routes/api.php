@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Auth\UserController;
+use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\CartController;
+
+
+//Auth Routers
+Route::post('/register', [UserController::class, 'register']);
+Route::post('/login', [UserController::class, 'login']);
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+
+Route::get('/test', function (Request $request) {
+    $user = \App\Models\User::first();
+
+    $token = $user->createToken(12311);
+
+    return ['token' => $token->plainTextToken];
+});
+
+Route::get('/products/initial', [ProductController::class, 'getInitialProductsData']);
+Route::get('/products', [ProductController::class, 'getProducts']);
+Route::get('/products/{product}', [ProductController::class, 'getProduct']);
+
+//dashboard get request
+Route::get('/dashboard', [DashboardController::class, 'dashboard']);
+
+// Cart Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [CartController::class, 'index']);
+        Route::post('/add', [CartController::class, 'add']);
+        Route::patch('/update/{cart}', [CartController::class, 'update']);
+        Route::delete('/remove/{cart}', [CartController::class, 'remove']);
+    });
+});
