@@ -12,7 +12,7 @@ class SingleProductResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'price' => $this->price,
-            'photo' => $this->getFirstMediaUrl('photo'),
+            'photo' => $this->getFirstMediaUrl('photo', 'thumbnail'),
         ];
     }
 }
