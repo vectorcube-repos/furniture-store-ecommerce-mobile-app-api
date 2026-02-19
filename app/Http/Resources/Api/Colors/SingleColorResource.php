@@ -12,7 +12,6 @@ class SingleColorResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'color_code' => $this->color_code,
-            'status' => $this->status,
         ];
     }
 }

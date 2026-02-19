@@ -38,18 +38,18 @@ class ProductService
             }
 
             //materails filter array
-            $materials = $request->input('materials');
-            if ($materials) {
-                $productsQuery->whereHas('materials', function ($query) use ($materials) {
-                    $query->whereIn('material_id', $materials);
+            $materialId = $request->input('material_id');
+            if ($materialId) {
+                $productsQuery->whereHas('materials', function ($query) use ($materialId) {
+                    $query->where('material_id', $materialId);
                 });
             }
 
             //colors array
-            $colors = $request->input('colors');
-            if ($colors) {
-                $productsQuery->whereHas('colors', function ($query) use ($colors) {
-                    $query->whereIn('color_id', $colors);
+            $colorId = $request->input('color_id');
+            if ($colorId) {
+                $productsQuery->whereHas('colors', function ($query) use ($colorId) {
+                    $query->where('color_id', $colorId);
                 });
             }
 

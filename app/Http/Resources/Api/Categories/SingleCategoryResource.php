@@ -13,7 +13,6 @@ class SingleCategoryResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'icon' => $this->getFirstMediaUrl('icon'),
-            'total_products' => $this->products->count(),
         ];
     }
 }
