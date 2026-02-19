@@ -30,4 +30,14 @@ class Color extends Model
         'id' => 'integer',
         'status' => 'integer',
     ];
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', 1);
+    }
+
+    public function scopeOrderByName($query)
+    {
+        return $query->orderBy('name', 'asc');
+    }
 }

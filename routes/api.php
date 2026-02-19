@@ -25,7 +25,6 @@ Route::get('/test', function (Request $request) {
     return ['token' => $token->plainTextToken];
 });
 
-Route::get('/products/initial', [ProductController::class, 'getInitialProductsData']);
 Route::get('/products', [ProductController::class, 'getProducts']);
 Route::get('/products/{product}', [ProductController::class, 'getProduct']);
 
