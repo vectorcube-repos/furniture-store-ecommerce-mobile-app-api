@@ -2,22 +2,18 @@
 
 namespace App\Http\Resources\Api\Products;
 
-use Illuminate\Http\Resources\Json\ResourceCollection;
+use Illuminate\Http\Resources\Json\JsonResource;
 
-class ProductResource extends ResourceCollection
+class ProductResource extends JsonResource
 {
     public function toArray($request)
     {
         return [
-            'data' => SingleProductResource::collection($this->collection),
-            'meta' => [
-                'total' => $this->resource->total(),
-                'per_page' => $this->resource->perPage(),
-                'current_page' => $this->resource->currentPage(),
-                'last_page' => $this->resource->lastPage(),
-                'from' => $this->resource->firstItem(),
-                'to' => $this->resource->lastItem(),
-            ],
+            'id' => $this->id,
+            'name' => $this->name,
+            'price' => $this->price,
+            'photo' => $this->getFirstMediaUrl('photo', 'thumbnail'),
+            'is_favorite' => false,
         ];
     }
 }

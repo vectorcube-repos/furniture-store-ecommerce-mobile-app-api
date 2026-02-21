@@ -1,16 +1,16 @@
 <?php
 
 namespace App\Http\Resources\Api\Colors;
+use Illuminate\Http\Resources\Json\JsonResource;
 
-use Illuminate\Http\Resources\Json\ResourceCollection;
-use App\Http\Resources\Api\Colors\SingleColorResource;
-
-class ColorResource extends ResourceCollection
+class ColorResource extends JsonResource
 {
     public function toArray($request)
     {
         return [
-            'data' => SingleColorResource::collection($this->collection),
+            'id' => $this->id,
+            'name' => $this->name,
+            'color_code' => $this->color_code,
         ];
     }
 }

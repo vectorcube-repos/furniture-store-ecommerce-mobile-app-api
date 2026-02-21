@@ -27,6 +27,7 @@ Route::get('/test', function (Request $request) {
 
 Route::get('/products', [ProductController::class, 'getProducts']);
 Route::get('/products/{product}', [ProductController::class, 'getProduct']);
+Route::get('/categories', [ProductController::class, 'getCategories']);
 
 //dashboard get request
 Route::get('/dashboard', [DashboardController::class, 'dashboard']);

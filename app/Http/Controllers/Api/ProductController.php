@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\Categories\CategoryResource;
 use App\Http\Resources\Api\Colors\ColorResource;
 use App\Http\Resources\Api\Materials\MaterialResource;
-use App\Http\Resources\Api\Products\ProductResource;
-use App\Http\Resources\Api\Products\SingleProductDetailsResource;
+use App\Http\Resources\Api\Products\ProductDetailsResource;
+use App\Http\Resources\Api\Products\ProductListResource;
 use App\Models\Category;
 use App\Models\Color;
 use App\Models\Material;
@@ -23,8 +23,8 @@ class ProductController extends Controller
             $products = $productService->getProducts($request);
 
             $data = [
-                'status' => true,
-                'products' => new ProductResource($products),
+                'status' => true,   
+                'products' => new ProductListResource($products),
             ];
 
             if ($request->has('initial')) {
@@ -32,9 +32,9 @@ class ProductController extends Controller
                 $colors = Color::active()->orderByName()->get();
                 $materials = Material::active()->orderByName()->get();
 
-                $data['categories'] = new CategoryResource($categories);
-                $data['colors'] = new ColorResource($colors);
-                $data['materials'] = new MaterialResource($materials);
+                $data['categories'] = CategoryResource::collection($categories);
+                $data['colors'] = ColorResource::collection($colors);
+                $data['materials'] = MaterialResource::collection($materials);
             }
 
             return response()->json($data);
@@ -53,7 +53,26 @@ class ProductController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'product' => new SingleProductDetailsResource($product),
+            'product' => new ProductDetailsResource($product),
+        ]);
+    }
+
+    public function getCategories()
+    {
+        $categories = Category::active()->orderByName()->get();
+        $categoryProductsCount = Product::active()
+            ->selectRaw('category_product.category_id, count(*) as total')
+            ->join('category_product', 'products.id', '=', 'category_product.product_id')
+            ->whereIn('category_product.category_id', $categories->pluck('id'))
+            ->groupBy('category_product.category_id')
+            ->pluck('total', 'category_id');
+
+        return response()->json([
+            'status' => 'success',
+            'categories' => CategoryResource::collection($categories->map(function ($category) use ($categoryProductsCount) {
+                $category->products_count = $categoryProductsCount[$category->id] ?? 0;
+                return $category;
+            })),    
         ]);
     }
 }

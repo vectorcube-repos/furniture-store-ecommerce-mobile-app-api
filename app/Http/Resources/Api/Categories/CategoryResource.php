@@ -1,18 +1,17 @@
 <?php
 
 namespace App\Http\Resources\Api\Categories;
+use Illuminate\Http\Resources\Json\JsonResource;
 
-use Illuminate\Http\Resources\Json\ResourceCollection;
-
-class CategoryResource extends ResourceCollection
+class CategoryResource extends JsonResource
 {
     public function toArray($request)
     {
         return [
-            'data' => SingleCategoryResource::collection($this->collection),
-            'meta' => [
-                'total' => $this->collection->count()
-            ]
-        ];
+            'id' => $this->id,
+            'name' => $this->name,
+            'icon' => $this->getFirstMediaUrl('icon', 'thumbnail'),
+            'products_count' => $this->products_count,
+        ];     
     }
 }
