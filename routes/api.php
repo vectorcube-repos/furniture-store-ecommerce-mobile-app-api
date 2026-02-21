@@ -30,7 +30,7 @@ Route::get('/products/{product}', [ProductController::class, 'getProduct']);
 Route::get('/categories', [ProductController::class, 'getCategories']);
 
 //dashboard get request
-Route::get('/dashboard', [DashboardController::class, 'dashboard']);
+Route::get('/home', [DashboardController::class, 'dashboard']);
 
 // Cart Routes
 Route::middleware('auth:sanctum')->group(function () {

@@ -4,35 +4,34 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\Categories\CategoryResource;
-use App\Http\Resources\BannerResource;
-use App\Http\Resources\LatestProductsResource;
-use App\Models\Banner;
+use App\Http\Resources\Api\Products\ProductResource;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
 {
-    public function dashboard(Request $request)
+    public function dashboard(Request $request) : JsonResponse
     {
         try {
             $categories = Category::active()->orderByName()->get();
-            $banners = Banner::active()->get();
             $products = Product::active()->latest()->limit(10)->get();
 
             return response()->json([
-                'categories' => new CategoryResource($categories),
-                'banners' => BannerResource::collection($banners),
-                'products' => LatestProductsResource::collection($products),
-            ],);
-        } catch (\Exception $e) {
-            return response()->json(
-                [
-                    'status' => false,
-                    'message' => 'Server error'
+                'status' => true,
+                'message' => 'Dashboard fetched successfully',
+                'data' => [
+                    'categories' => CategoryResource::collection($categories),
+                    'products' => ProductResource::collection($products),
                 ],
-                500
-            );
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Failed to fetch data',
+                'error' => $e->getMessage(),
+            ], 500);
         }
     }
 }
