@@ -23,8 +23,11 @@ class ProductController extends Controller
             $products = $productService->getProducts($request);
 
             $data = [
-                'status' => true,   
-                'products' => new ProductListResource($products),
+                'status' => true,
+                'message' => 'Products fetched successfully',
+                'data' => [
+                    'products' => new ProductListResource($products),
+                ],
             ];
 
             if ($request->has('initial')) {
@@ -32,15 +35,15 @@ class ProductController extends Controller
                 $colors = Color::active()->orderByName()->get();
                 $materials = Material::active()->orderByName()->get();
 
-                $data['categories'] = CategoryResource::collection($categories);
-                $data['colors'] = ColorResource::collection($colors);
-                $data['materials'] = MaterialResource::collection($materials);
+                $data['data']['categories'] = CategoryResource::collection($categories);
+                $data['data']['colors'] = ColorResource::collection($colors);
+                $data['data']['materials'] = MaterialResource::collection($materials);
             }
 
             return response()->json($data);
         } catch (\Exception $e) {
             return response()->json([
-                'status' => 'error',
+                'status' => false,
                 'message' => 'Failed to fetch products',
                 'error' => $e->getMessage(),
             ], 500);
@@ -52,8 +55,11 @@ class ProductController extends Controller
         $product->load('categories:id,name', 'materials:id,name', 'colors:id,name', 'media');
 
         return response()->json([
-            'status' => 'success',
-            'product' => new ProductDetailsResource($product),
+            'status' => true,
+            'message' => 'Product fetched successfully',
+            'data' => [
+                'product' => new ProductDetailsResource($product),
+            ],
         ]);
     }
 
@@ -68,11 +74,14 @@ class ProductController extends Controller
             ->pluck('total', 'category_id');
 
         return response()->json([
-            'status' => 'success',
-            'categories' => CategoryResource::collection($categories->map(function ($category) use ($categoryProductsCount) {
-                $category->products_count = $categoryProductsCount[$category->id] ?? 0;
-                return $category;
-            })),    
+            'status' => true,
+            'message' => 'Categories fetched successfully',
+            'data' => [
+                'categories' => CategoryResource::collection($categories->map(function ($category) use ($categoryProductsCount) {
+                    $category->products_count = $categoryProductsCount[$category->id] ?? 0;
+                    return $category;
+                })),
+            ],
         ]);
     }
 }
