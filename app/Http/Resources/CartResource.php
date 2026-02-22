@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Api\Products\ProductResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CartResource extends JsonResource
@@ -10,15 +11,10 @@ class CartResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'product' => [
-                'id' => $this->product->id,
-                'name' => $this->product->name,
-                'thumbnail' => $this->product->thumbnail
-            ],
+            'product' => new ProductResource($this->product),
             'quantity' => $this->quantity,
             'unit_price' => $this->unit_price,
             'subtotal' => $this->subtotal,
-            'product_options' => $this->product_options,
             'created_at' => $this->created_at
         ];
     }

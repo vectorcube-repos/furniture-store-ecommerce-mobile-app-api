@@ -36,7 +36,7 @@ Route::get('/home', [DashboardController::class, 'dashboard']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'index']);
-        Route::post('/add', [CartController::class, 'add']);
+        Route::post('/', [CartController::class, 'store']);
         Route::patch('/update/{cart}', [CartController::class, 'update']);
         Route::delete('/remove/{cart}', [CartController::class, 'remove']);
     });
