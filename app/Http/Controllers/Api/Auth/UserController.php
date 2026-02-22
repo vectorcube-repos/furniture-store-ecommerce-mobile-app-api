@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Auth\UserLoginRequest;
 use App\Http\Requests\Api\Auth\UserRegistrationRequest;
-use App\Http\Resources\Api\Auth\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
@@ -19,10 +18,20 @@ class UserController extends Controller
             // Ensure admin role exists and assign to user
             Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
             $user->assignRole('admin');
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+
             return response()->json([
                 'status' => true,
-                'message' => 'User created successfully',
-                'data' => UserResource::make($user),
+                'message' => 'Registration successful.',
+                'data' => [
+                    'user' => [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                    ],
+                    'token' => $token,
+                ],
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
@@ -42,10 +51,19 @@ class UserController extends Controller
                     'message' => 'The provided credentials are incorrect.',
                 ], 401);
             }
+            $token = $user->createToken('auth_token')->plainTextToken;
+
             return response()->json([
                 'status' => true,
-                'message' => 'User login successfully',
-                'data' => UserResource::make($user),
+                'message' => 'Login successful.',
+                'data' => [
+                    'user' => [
+                        'id' => $user->id,
+                        'name' => $user->name,
+                        'email' => $user->email,
+                    ],
+                    'token' => $token,
+                ],
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
