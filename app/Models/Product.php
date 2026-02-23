@@ -79,4 +79,10 @@ class Product extends Model implements HasMedia
     {
         return $this->belongsToMany(Color::class);
     }
+
+    public function favoritedByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favorites')
+            ->withTimestamps();
+    }
 }
