@@ -50,4 +50,5 @@ Route::middleware('auth:sanctum')->group(function () {
     // Profile Routes
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::patch('/profile', [ProfileController::class, 'update']);
+    Route::patch('/profile/password', [ProfileController::class, 'changePassword']);
 });
