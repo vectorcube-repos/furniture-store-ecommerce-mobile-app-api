@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\UserController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\CartController;
 
 
@@ -40,4 +41,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/update/{cart}', [CartController::class, 'update']);
         Route::delete('/remove/{cart}', [CartController::class, 'remove']);
     });
+
+    // Address Routes
+    Route::get('/addresses', [AddressController::class, 'index']);
+    Route::post('/addresses', [AddressController::class, 'store']);
 });
