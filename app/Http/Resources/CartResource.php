@@ -13,8 +13,8 @@ class CartResource extends JsonResource
             'id' => $this->id,
             'product' => new ProductResource($this->product),
             'quantity' => $this->quantity,
-            'unit_price' => $this->unit_price,
-            'subtotal' => $this->subtotal,
+            'unit_price' => number_format((float) $this->unit_price, 2, '.', ''),
+            'total' => number_format((float) $this->subtotal, 2, '.', ''),
             'created_at' => $this->created_at
         ];
     }

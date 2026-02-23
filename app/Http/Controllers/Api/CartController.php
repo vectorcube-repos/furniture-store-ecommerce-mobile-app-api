@@ -8,16 +8,35 @@ use App\Http\Resources\CartResource;
 use App\Models\Cart;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
     public function index()
     {
-        $cartItems = Cart::where('user_id', auth()->id())
+        return $this->cartResponse('Cart items fetched successfully.');
+    }
+
+    private function cartResponse(string $message)
+    {
+        $cartItems = Cart::where('user_id', Auth::id())
             ->with('product')
             ->get();
 
-        return CartResource::collection($cartItems);
+        $subtotal = $cartItems->sum('subtotal');
+        $shippingFee = 9.90;
+        $totalPrice = $subtotal + $shippingFee;
+
+        return response()->json([
+            'status' => true,
+            'message' => $message,
+            'data' => [
+                'cart' => CartResource::collection($cartItems),
+                'sub_total' => number_format(round($subtotal, 2), 2, '.', ''),
+                'shipping_fee' => number_format($shippingFee, 2, '.', ''),
+                'total_price' => number_format(round($totalPrice, 2), 2, '.', ''),
+            ],
+        ]);
     }
 
     public function store(CartStoreRequest $request)
@@ -30,7 +49,7 @@ class CartController extends Controller
 
         $cart = Cart::updateOrCreate(
             [
-                'user_id' => auth()->id(),
+                'user_id' => Auth::id(),
                 'product_id' => $request->product_id,
             ],
             [
@@ -52,7 +71,7 @@ class CartController extends Controller
             ], 422);
         }
 
-        if ($cart->user_id !== auth()->id()) {
+        if ($cart->user_id !== Auth::id()) {
             return response()->json([
                 'status' => false,
                 'message' => 'Unauthorized.'
@@ -63,7 +82,7 @@ class CartController extends Controller
         $cart->subtotal = $cart->unit_price * $request->quantity;
         $cart->save();
 
-        return new CartResource($cart);
+        return $this->cartResponse('Cart updated successfully.');
     }
 
     public function remove(Cart $cart)
@@ -75,7 +94,7 @@ class CartController extends Controller
             ], 404);
         }
 
-        if ($cart->user_id !== auth()->id()) {
+        if ($cart->user_id !== Auth::id()) {
             return response()->json([
                 'status' => false,
                 'message' => 'Unauthorized.'
@@ -84,6 +103,6 @@ class CartController extends Controller
 
         $cart->delete();
 
-        return response()->json(['message' => 'Item removed from cart'], 200);
+        return $this->cartResponse('Item removed from cart.');
     }
 }
