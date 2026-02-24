@@ -24,6 +24,22 @@ class AddressController extends Controller
         ]);
     }
 
+    public function show(Address $address)
+    {
+        if ($address->user_id !== Auth::id()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Unauthorized. This address does not belong to you.',
+            ], 403);
+        }
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Address fetched successfully.',
+            'data' => new AddressResource($address),
+        ]);
+    }
+
     public function store(AddressStoreRequest $request)
     {
         $address = Address::create([

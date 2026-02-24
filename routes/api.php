@@ -49,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Address Routes
     Route::get('/addresses', [AddressController::class, 'index']);
+    Route::get('/addresses/{address}', [AddressController::class, 'show']);
     Route::post('/addresses', [AddressController::class, 'store']);
     Route::patch('/addresses/{address}', [AddressController::class, 'update']);
 
