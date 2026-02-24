@@ -50,6 +50,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Address Routes
     Route::get('/addresses', [AddressController::class, 'index']);
     Route::post('/addresses', [AddressController::class, 'store']);
+    Route::patch('/addresses/{address}', [AddressController::class, 'update']);
 
     // Profile Routes
     Route::get('/profile', [ProfileController::class, 'show']);
