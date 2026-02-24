@@ -28,15 +28,18 @@ Route::get('/test', function (Request $request) {
     return ['token' => $token->plainTextToken];
 });
 
-Route::get('/products', [ProductController::class, 'getProducts']);
-Route::get('/products/{product}', [ProductController::class, 'getProduct']);
-Route::get('/categories', [ProductController::class, 'getCategories']);
 
-//dashboard get request
-Route::get('/home', [DashboardController::class, 'dashboard']);
 
 // Cart Routes
 Route::middleware('auth:sanctum')->group(function () {
+
+    Route::get('/products', [ProductController::class, 'getProducts']);
+    Route::get('/products/{product}', [ProductController::class, 'getProduct']);
+    Route::get('/categories', [ProductController::class, 'getCategories']);
+    
+    //dashboard get request
+    Route::get('/home', [DashboardController::class, 'dashboard']);
+
     Route::prefix('cart')->group(function () {
         Route::get('/', [CartController::class, 'index']);
         Route::post('/', [CartController::class, 'store']);

@@ -36,21 +36,17 @@ class FavoriteController extends Controller
             return response()->json([
                 'status' => true,
                 'message' => 'Product already in favorites.',
-                'data' => [
-                    'products' => ProductResource::collection($user->favoriteProducts()->with('media')->get()),
-                ],
             ]);
         }
 
         $user->favoriteProducts()->attach($productId);
+        $product = Product::find($productId);
 
         return response()->json([
             'status' => true,
             'message' => 'Product added to favorites.',
-            'data' => [
-                'products' => ProductResource::collection($user->favoriteProducts()->with('media')->get()),
-            ],
-        ], 201);
+            'data' => new ProductResource($product),
+        ]);
     }
 
     public function destroy(Product $product): JsonResponse
@@ -69,9 +65,6 @@ class FavoriteController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Product removed from favorites.',
-            'data' => [
-                'products' => ProductResource::collection($user->favoriteProducts()->with('media')->get()),
-            ],
         ]);
     }
 }
