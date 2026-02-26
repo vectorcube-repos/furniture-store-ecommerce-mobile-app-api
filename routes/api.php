@@ -8,8 +8,13 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\AddressController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\RazorpayWebhookController;
 
+
+// Webhook (no auth - validated via Razorpay signature)
+Route::post('/webhooks/razorpay', [RazorpayWebhookController::class, 'handle']);
 
 //Auth Routers
 Route::post('/register', [UserController::class, 'register']);
@@ -62,4 +67,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/favorites', [FavoriteController::class, 'index']);
     Route::post('/favorites', [FavoriteController::class, 'store']);
     Route::delete('/favorites/{product}', [FavoriteController::class, 'destroy']);
+
+    // Order Routes
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::get('/orders/{order}', [OrderController::class, 'show']);
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::post('/orders/{order}/verify-payment', [OrderController::class, 'verifyPayment']);
 });
