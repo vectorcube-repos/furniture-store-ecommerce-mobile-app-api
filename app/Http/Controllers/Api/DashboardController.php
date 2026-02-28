@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\Categories\CategoryResource;
+use App\Http\Resources\BannerResource;
 use App\Http\Resources\Api\Products\ProductResource;
+use App\Models\Banner;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -17,6 +19,7 @@ class DashboardController extends Controller
         try {
             $categories = Category::active()->orderByName()->get();
             $products = Product::active()->latest()->limit(10)->get();
+            $banners = Banner::first();
 
             return response()->json([
                 'status' => true,
@@ -24,6 +27,7 @@ class DashboardController extends Controller
                 'data' => [
                     'categories' => CategoryResource::collection($categories),
                     'products' => ProductResource::collection($products),
+                    'banner' => new BannerResource($banners),
                 ],
             ]);
         } catch (\Exception $e) {

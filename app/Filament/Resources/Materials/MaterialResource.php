@@ -26,6 +26,8 @@ class MaterialResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'Materials';
 
+    protected static ?int $navigationSort = 4;
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()

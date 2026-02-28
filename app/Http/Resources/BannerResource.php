@@ -15,9 +15,9 @@ class BannerResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
             'title' => $this->title,
-            'image' => $this->getFirstMediaUrl('image'),
+            'sub_title' => $this->sub_title,
+            'image' => $this->getFirstMediaUrl('photo', 'thumbnail'),
         ];
     }
 }

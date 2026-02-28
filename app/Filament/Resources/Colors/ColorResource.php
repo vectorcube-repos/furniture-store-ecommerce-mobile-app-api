@@ -26,6 +26,8 @@ class ColorResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'Colors';
 
+    protected static ?int $navigationSort = 5;
+
     public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()
