@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Categories\Schemas;
 
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
@@ -23,6 +24,15 @@ class CategoryForm
                     ])
                     ->required()
                     ->default(1),
+                SpatieMediaLibraryFileUpload::make('icon')
+                    ->collection('icon')
+                    ->conversion('thumbnail')
+                    ->image()
+                    ->maxSize(5120)
+                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                    ->imagePreviewHeight('150')
+                    ->columnSpanFull()
+                    ->helperText('Upload a single image for this category. Recommended: square image, min 200×200px.'),
             ]);
     }
 }

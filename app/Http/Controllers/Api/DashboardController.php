@@ -17,7 +17,7 @@ class DashboardController extends Controller
     public function dashboard(Request $request) : JsonResponse
     {
         try {
-            $categories = Category::active()->orderByName()->get();
+            $categories = Category::active()->orderByName()->with('media')->get();
             $products = Product::active()->latest()->limit(10)->get();
             $banners = Banner::first();
 

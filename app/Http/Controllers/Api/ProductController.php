@@ -31,7 +31,7 @@ class ProductController extends Controller
             ];
 
             if ($request->has('initial')) {
-                $categories = Category::active()->orderByName()->get();
+                $categories = Category::active()->orderByName()->with('media')->get();
                 $colors = Color::active()->orderByName()->get();
                 $materials = Material::active()->orderByName()->get();
 
@@ -65,7 +65,7 @@ class ProductController extends Controller
 
     public function getCategories()
     {
-        $categories = Category::active()->orderByName()->get();
+        $categories = Category::active()->orderByName()->with('media')->get();
         $categoryProductsCount = Product::active()
             ->selectRaw('category_product.category_id, count(*) as total')
             ->join('category_product', 'products.id', '=', 'category_product.product_id')
