@@ -27,7 +27,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path('')
+            ->path('admin')
             ->login()
             ->brandName('Smart Furniture Mart')
             ->brandLogo(asset('images/logo.png'))

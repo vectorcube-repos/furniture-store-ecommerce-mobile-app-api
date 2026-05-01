@@ -25,16 +25,6 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-Route::get('/test', function (Request $request) {
-    $user = \App\Models\User::first();
-
-    $token = $user->createToken(12311);
-
-    return ['token' => $token->plainTextToken];
-});
-
-
-
 // Cart Routes
 Route::middleware('auth:sanctum')->group(function () {
 
