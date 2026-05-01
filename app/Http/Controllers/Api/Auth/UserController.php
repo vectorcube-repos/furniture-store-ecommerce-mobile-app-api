@@ -16,9 +16,7 @@ class UserController extends Controller
     {
         try {
             $user = User::create($request->getData());
-            // Ensure admin role exists and assign to user
-            Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-            $user->assignRole('admin');
+            $user->assignRole('user');
 
             $token = $user->createToken('auth_token')->plainTextToken;
 
@@ -47,12 +45,21 @@ class UserController extends Controller
     public function login(UserLoginRequest $request)
     {
         try {
-            $user = User::where('email', $request->email)->first();
-            if (! $user || ! Hash::check($request->password, $user->password)) {
+            $credentials = $request->validated();
+            $user = User::query()->where('email', $credentials['email'])->first();
+
+            if (! $user || ! Hash::check($credentials['password'], $user->password)) {
                 return response()->json([
                     'status' => false,
                     'message' => 'The provided credentials are incorrect.',
                 ], 401);
+            }
+
+            if (! $user->hasRole('user')) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Unauthorized role.',
+                ], 403);
             }
             $token = $user->createToken('auth_token')->plainTextToken;
 

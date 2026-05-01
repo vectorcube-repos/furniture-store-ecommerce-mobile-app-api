@@ -13,7 +13,8 @@ class RolesSeeder extends Seeder
     public function run(): void
     {
         Role::firstOrCreate(
-            ['name' => 'admin', 'guard_name' => 'web']
+            ['name' => 'admin', 'guard_name' => 'web'],
+            ['name' => 'user', 'guard_name' => 'web']
         );
     }
 }
