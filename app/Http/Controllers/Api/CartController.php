@@ -9,12 +9,22 @@ use App\Models\Cart;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class CartController extends Controller
 {
     public function index()
     {
-        return $this->cartResponse('Cart items fetched successfully.');
+        try {
+            return $this->cartResponse('Cart items fetched successfully.');
+        } catch (\Exception $e) {
+            Log::error('Cart index failed', ['exception' => $e]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to fetch cart. Please try again.',
+            ], 500);
+        }
     }
 
     private function cartResponse(string $message)
@@ -41,68 +51,94 @@ class CartController extends Controller
 
     public function store(CartStoreRequest $request)
     {
-        //get price from product
-        $product = Product::find($request->product_id);
-        $request->merge([
-            'unit_price' => $product->price
-        ]);
+        try {
+            $product = Product::find($request->product_id);
+            if (! $product) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Product not found.',
+                ], 404);
+            }
 
-        $cart = Cart::updateOrCreate(
-            [
-                'user_id' => Auth::id(),
-                'product_id' => $request->product_id,
-            ],
-            [
-                'quantity' => $request->quantity,
+            $request->merge([
                 'unit_price' => $product->price,
-                'subtotal' => $product->price * $request->quantity
-            ]
-        );
+            ]);
 
-        return new CartResource($cart);
+            $cart = Cart::updateOrCreate(
+                [
+                    'user_id' => Auth::id(),
+                    'product_id' => $request->product_id,
+                ],
+                [
+                    'quantity' => $request->quantity,
+                    'unit_price' => $product->price,
+                    'subtotal' => $product->price * $request->quantity,
+                ]
+            );
+
+            return new CartResource($cart);
+        } catch (\Exception $e) {
+            Log::error('Cart store failed', ['exception' => $e]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to update cart. Please try again.',
+            ], 500);
+        }
     }
 
     public function update(Request $request, Cart $cart)
     {
-        if (!$request->has('quantity') || !is_numeric($request->quantity) || $request->quantity < 1) {
+        if (! $request->has('quantity') || ! is_numeric($request->quantity) || $request->quantity < 1) {
             return response()->json([
                 'status' => false,
-                'message' => 'Invalid quantity. Quantity must be at least 1.'
+                'message' => 'Invalid quantity. Quantity must be at least 1.',
             ], 422);
         }
 
         if ($cart->user_id !== Auth::id()) {
             return response()->json([
                 'status' => false,
-                'message' => 'Unauthorized.'
+                'message' => 'Unauthorized.',
             ], 403);
         }
-        
-        $cart->quantity = $request->quantity;
-        $cart->subtotal = $cart->unit_price * $request->quantity;
-        $cart->save();
 
-        return $this->cartResponse('Cart updated successfully.');
+        try {
+            $cart->quantity = $request->quantity;
+            $cart->subtotal = $cart->unit_price * $request->quantity;
+            $cart->save();
+
+            return $this->cartResponse('Cart updated successfully.');
+        } catch (\Exception $e) {
+            Log::error('Cart update failed', ['exception' => $e]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to update cart. Please try again.',
+            ], 500);
+        }
     }
 
     public function remove(Cart $cart)
     {
-        if (!$cart) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Cart item not found.'
-            ], 404);
-        }
-
         if ($cart->user_id !== Auth::id()) {
             return response()->json([
                 'status' => false,
-                'message' => 'Unauthorized.'
+                'message' => 'Unauthorized.',
             ], 403);
         }
 
-        $cart->delete();
+        try {
+            $cart->delete();
 
-        return $this->cartResponse('Item removed from cart.');
+            return $this->cartResponse('Item removed from cart.');
+        } catch (\Exception $e) {
+            Log::error('Cart remove failed', ['exception' => $e]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to remove item from cart. Please try again.',
+            ], 500);
+        }
     }
 }

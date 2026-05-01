@@ -28,6 +28,11 @@ class CategoryForm
                     ->collection('icon')
                     ->conversion('thumbnail')
                     ->image()
+                    ->imageEditor()
+                    ->imageEditorAspectRatios([
+                        '1:1',
+                        null,
+                    ])
                     ->maxSize(5120)
                     ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                     ->imagePreviewHeight('150')

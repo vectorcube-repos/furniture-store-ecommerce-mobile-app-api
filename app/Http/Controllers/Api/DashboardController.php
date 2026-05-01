@@ -11,6 +11,7 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
 {
@@ -34,6 +35,7 @@ class DashboardController extends Controller
                 'data' => [
                     'categories' => CategoryResource::collection($categories->map(function ($category) use ($categoryProductsCount) {
                         $category->products_count = $categoryProductsCount[$category->id] ?? 0;
+
                         return $category;
                     })),
                     'products' => ProductResource::collection($products),
@@ -41,10 +43,11 @@ class DashboardController extends Controller
                 ],
             ]);
         } catch (\Exception $e) {
+            Log::error('Dashboard fetch failed', ['exception' => $e]);
+
             return response()->json([
                 'status' => false,
                 'message' => 'Failed to fetch data',
-                'error' => $e->getMessage(),
             ], 500);
         }
     }

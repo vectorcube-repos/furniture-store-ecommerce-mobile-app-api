@@ -11,9 +11,11 @@ use App\Models\Cart;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Razorpay\Api\Api;
 use Razorpay\Api\Errors\SignatureVerificationError;
 
@@ -23,61 +25,79 @@ class OrderController extends Controller
 
     public function index(): JsonResponse
     {
-        $orders = Order::forUser(Auth::id())
-            ->with(['items', 'payment', 'address'])
-            ->latest()
-            ->get();
+        try {
+            $orders = Order::forUser(Auth::id())
+                ->with(['items', 'payment', 'address'])
+                ->latest()
+                ->get();
 
-        return response()->json([
-            'status' => true,
-            'message' => 'Orders fetched successfully.',
-            'data' => [
-                'orders' => OrderResource::collection($orders),
-            ],
-        ]);
+            return response()->json([
+                'status' => true,
+                'message' => 'Orders fetched successfully.',
+                'data' => [
+                    'orders' => OrderResource::collection($orders),
+                ],
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Orders index failed', ['exception' => $e]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to fetch orders. Please try again.',
+            ], 500);
+        }
     }
 
     public function show(Order $order): JsonResponse
     {
-        if ($order->user_id !== Auth::id()) {
+        try {
+            if ($order->user_id !== Auth::id()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Unauthorized. This order does not belong to you.',
+                ], 403);
+            }
+
+            $order->load(['items', 'payment', 'address']);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Order fetched successfully.',
+                'data' => new OrderResource($order),
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Order show failed', ['exception' => $e]);
+
             return response()->json([
                 'status' => false,
-                'message' => 'Unauthorized. This order does not belong to you.',
-            ], 403);
+                'message' => 'Unable to fetch order. Please try again.',
+            ], 500);
         }
-
-        $order->load(['items', 'payment', 'address']);
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Order fetched successfully.',
-            'data' => new OrderResource($order),
-        ]);
     }
 
     public function store(OrderStoreRequest $request): JsonResponse
     {
-        $address = Address::findOrFail($request->address_id);
-        $cartItems = Cart::where('user_id', Auth::id())->with('product')->get();
-
-        if ($cartItems->isEmpty()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Your cart is empty. Add items before checkout.',
-            ], 422);
-        }
-
-        $subtotal = $cartItems->sum('subtotal');
-        $total = round($subtotal + self::SHIPPING_FEE, 2);
-
-        if ($total < 1) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Order total must be at least ₹1.',
-            ], 422);
-        }
-
         try {
+            $address = Address::findOrFail($request->address_id);
+            $cartItems = Cart::where('user_id', Auth::id())->with('product')->get();
+
+            if ($cartItems->isEmpty()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Your cart is empty. Add items before checkout.',
+                ], 422);
+            }
+
+            $subtotal = $cartItems->sum('subtotal');
+            $total = round($subtotal + self::SHIPPING_FEE, 2);
+
+            if ($total < 1) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Order total must be at least ₹1.',
+                ], 422);
+            }
+
             $order = DB::transaction(function () use ($address, $cartItems, $subtotal, $total) {
                 $orderNumber = Order::generateOrderNumber();
 
@@ -128,70 +148,90 @@ class OrderController extends Controller
                 'message' => 'Order created successfully. Complete payment to confirm.',
                 'data' => new OrderResource($order),
             ], 201);
-        } catch (\Razorpay\Api\Errors\Error $e) {
+        } catch (ModelNotFoundException $e) {
+            Log::warning('Order store: address not found', ['exception' => $e]);
+
             return response()->json([
                 'status' => false,
-                'message' => 'Payment gateway error: ' . $e->getMessage(),
+                'message' => 'The selected address was not found.',
+            ], 404);
+        } catch (\Razorpay\Api\Errors\Error $e) {
+            Log::error('Order store: Razorpay API error', ['exception' => $e]);
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Unable to process payment right now. Please try again shortly.',
             ], 502);
         } catch (\Exception $e) {
+            Log::error('Order store failed', ['exception' => $e]);
+
             return response()->json([
                 'status' => false,
-                'message' => 'Failed to create order: ' . $e->getMessage(),
+                'message' => 'Failed to create order. Please try again.',
             ], 500);
         }
     }
 
     public function verifyPayment(VerifyPaymentRequest $request, Order $order): JsonResponse
     {
-        if ($order->user_id !== Auth::id()) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Unauthorized. This order does not belong to you.',
-            ], 403);
-        }
+        try {
+            if ($order->user_id !== Auth::id()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Unauthorized. This order does not belong to you.',
+                ], 403);
+            }
 
-        if ($order->status !== 'pending') {
+            if ($order->status !== 'pending') {
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Order is already paid.',
+                    'data' => new OrderResource($order->load(['items', 'payment', 'address'])),
+                ]);
+            }
+
+            $payment = $order->payment;
+            if (! $payment || $payment->razorpay_order_id !== $request->razorpay_order_id) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Invalid payment details for this order.',
+                ], 422);
+            }
+
+            try {
+                $api = new Api(config('razorpay.key_id'), config('razorpay.secret'));
+                $api->utility->verifyPaymentSignature([
+                    'razorpay_signature' => $request->razorpay_signature,
+                    'razorpay_payment_id' => $request->razorpay_payment_id,
+                    'razorpay_order_id' => $request->razorpay_order_id,
+                ]);
+            } catch (SignatureVerificationError $e) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Payment verification failed. Invalid signature.',
+                ], 400);
+            }
+
+            $payment->update([
+                'razorpay_payment_id' => $request->razorpay_payment_id,
+                'status' => 'captured',
+            ]);
+            $order->update(['status' => 'paid']);
+
+            $order->load(['items', 'payment', 'address']);
+
             return response()->json([
                 'status' => true,
-                'message' => 'Order is already paid.',
-                'data' => new OrderResource($order->load(['items', 'payment', 'address'])),
+                'message' => 'Payment verified successfully.',
+                'data' => new OrderResource($order),
             ]);
-        }
+        } catch (\Exception $e) {
+            Log::error('Order verify payment failed', ['exception' => $e]);
 
-        $payment = $order->payment;
-        if (!$payment || $payment->razorpay_order_id !== $request->razorpay_order_id) {
             return response()->json([
                 'status' => false,
-                'message' => 'Invalid payment details for this order.',
-            ], 422);
+                'message' => 'Unable to verify payment. Please try again.',
+            ], 500);
         }
-
-        try {
-            $api = new Api(config('razorpay.key_id'), config('razorpay.secret'));
-            $api->utility->verifyPaymentSignature([
-                'razorpay_signature' => $request->razorpay_signature,
-                'razorpay_payment_id' => $request->razorpay_payment_id,
-                'razorpay_order_id' => $request->razorpay_order_id,
-            ]);
-        } catch (SignatureVerificationError $e) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Payment verification failed. Invalid signature.',
-            ], 400);
-        }
-
-        $payment->update([
-            'razorpay_payment_id' => $request->razorpay_payment_id,
-            'status' => 'captured',
-        ]);
-        $order->update(['status' => 'paid']);
-
-        $order->load(['items', 'payment', 'address']);
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Payment verified successfully.',
-            'data' => new OrderResource($order),
-        ]);
     }
 }

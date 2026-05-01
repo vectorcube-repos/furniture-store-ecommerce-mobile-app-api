@@ -7,6 +7,7 @@ use App\Http\Requests\Api\Auth\UserLoginRequest;
 use App\Http\Requests\Api\Auth\UserRegistrationRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
@@ -34,9 +35,11 @@ class UserController extends Controller
                 ],
             ], 201);
         } catch (\Exception $e) {
+            Log::error('User registration failed', ['exception' => $e]);
+
             return response()->json([
                 'status' => false,
-                'message' => $e->getMessage(),
+                'message' => 'Registration failed. Please try again.',
             ], 500);
         }
     }
@@ -45,7 +48,7 @@ class UserController extends Controller
     {
         try {
             $user = User::where('email', $request->email)->first();
-            if (!$user || !Hash::check($request->password, $user->password)) {
+            if (! $user || ! Hash::check($request->password, $user->password)) {
                 return response()->json([
                     'status' => false,
                     'message' => 'The provided credentials are incorrect.',
@@ -66,9 +69,11 @@ class UserController extends Controller
                 ],
             ], 200);
         } catch (\Exception $e) {
+            Log::error('User login failed', ['exception' => $e]);
+
             return response()->json([
                 'status' => false,
-                'message' => $e->getMessage(),
+                'message' => 'Login failed. Please try again.',
             ], 500);
         }
     }

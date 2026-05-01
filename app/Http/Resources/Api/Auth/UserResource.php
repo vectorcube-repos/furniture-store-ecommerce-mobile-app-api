@@ -7,6 +7,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
 {
+    public function __construct(
+        $resource,
+        protected ?string $token = null
+    ) {
+        parent::__construct($resource);
+    }
+
     /**
      * Transform the resource into an array.
      *
@@ -17,8 +24,8 @@ class UserResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'email' => $this->email,
-            'token' => $this->createToken('auth_token')->plainTextToken,
+            'phone' => $this->phone,
+            'token' => $this->token,
         ];
     }
 }
